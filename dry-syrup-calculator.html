@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건조시럽 환산계수 계산기</title>
+<style>
+  :root{--bg:#f4f6f8;--card:#fff;--line:#dde3ea;--ink:#1d2733;--sub:#5b6b7c;--accent:#1a73c1;--warn:#fff4e5;--warnln:#e8a33d;--ok:#0f7b4a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:13px;margin:0 0 18px}
+  .warn{background:var(--warn);border:1px solid var(--warnln);border-radius:8px;padding:12px 14px;font-size:13px;color:#7a521a;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--sub);font-weight:600;letter-spacing:.02em}
+  .presets{display:flex;flex-wrap:wrap;gap:8px}
+  .preset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+  .preset:hover{border-color:var(--accent);color:var(--accent)}
+  .preset small{color:var(--sub);margin-left:5px}
+  .form{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr .8fr .8fr auto;gap:10px;align-items:end}
+  .f label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+  .f input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-size:14px}
+  .add{padding:10px 16px;border:0;background:var(--accent);color:#fff;border-radius:7px;font-size:14px;cursor:pointer;white-space:nowrap}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--sub);font-weight:600}
+  .del{border:0;background:none;color:#c0392b;cursor:pointer;font-size:13px}
+  .empty{color:var(--sub);font-size:13px;text-align:center;padding:18px}
+  .result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .rc{background:#eef5fb;border:1px solid #cfe1f0;border-radius:9px;padding:16px;text-align:center}
+  .rc .k{font-size:12px;color:var(--sub);margin-bottom:6px}
+  .rc .v{font-size:26px;font-weight:700;color:var(--accent)}
+  .rc .u{font-size:13px;color:var(--sub);margin-top:3px}
+  .rc small{display:block;font-size:11px;color:var(--sub);margin-top:7px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .csv{padding:8px 14px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;font-size:13px;cursor:pointer}
+  .csv:disabled{border-color:var(--line);color:#aab4bf;cursor:not-allowed}
+  .formula{font-size:12px;color:var(--sub);margin-top:12px}
+  @media(max-width:760px){.form{grid-template-columns:1fr 1fr}.result{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>건조시럽 환산계수 계산기</h1>
+  <p class="sub">처방량만큼만 무게를 재서 조제하기 위한 칭량 질량 계산 — 한 병을 통째로 현탁하지 않습니다.</p>
+
+  <div class="warn">
+    본 계산기는 <b>약사 검증 자료를 직접 입력</b>해 사용하는 보조 도구입니다. 농도·역가는 식약처 의약품안전나라·약학정보원 허가사항에서 약사가 직접 확인해 입력하세요. 최종 복약 안내는 처방전 및 약사 지도를 따릅니다. <b>환자 식별 정보는 입력하지 않습니다.</b>
+  </div>
+
+  <div class="card">
+    <h2>자주 조제하는 5종 — 탭 한 번으로 농도·역가 자동 입력</h2>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="card">
+    <h2>약품 추가</h2>
+    <div class="form">
+      <div class="f"><label>약품명</label><input id="i-name" type="text" placeholder="아목시실린"></div>
+      <div class="f"><label>1회 분량 (mL)</label><input id="i-vol" type="number" min="0" step="any" placeholder="6"></div>
+      <div class="f"><label>농도 (mg/mL)</label><input id="i-conc" type="number" min="0" step="any" placeholder="50"></div>
+      <div class="f"><label>역가 (제품 g당 유효성분 g)</label><input id="i-pot" type="number" min="0" max="1" step="any" placeholder="0.25"></div>
+      <div class="f"><label>1일 횟수 (선택)</label><input id="i-freq" type="number" min="0" step="1" placeholder="3"></div>
+      <div class="f"><label>며칠치 (선택)</label><input id="i-days" type="number" min="0" step="1" placeholder="5"></div>
+      <button class="add" id="add">약품 추가</button>
+    </div>
+    <p class="formula">환산계수(g/mL) = 농도(mg/mL) ÷ (1000 × 역가) &nbsp;·&nbsp; 칭량 질량(g) = 처방 용량(mL) × 환산계수 &nbsp;·&nbsp; 칭량 후 용매를 부어 총 부피가 처방 용량이 되도록 맞춥니다(추가로 붓지 않음).</p>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <h2 style="margin:0">결과 — 마지막 추가 약품</h2>
+      <button class="csv" id="csv" disabled>CSV 내려받기</button>
+    </div>
+    <div class="result">
+      <div class="rc"><div class="k">환산계수</div><div class="v" id="r-k">—</div><div class="u">g/mL</div><small id="r-kf">농도 ÷ (1000 × 역가)</small></div>
+      <div class="rc"><div class="k">1회 칭량 질량</div><div class="v" id="r-m">—</div><div class="u">g</div><small id="r-mf">1회 분량 × 환산계수</small></div>
+      <div class="rc"><div class="k">총 칭량 질량</div><div class="v" id="r-t">—</div><div class="u">g</div><small id="r-tf">1일 횟수·며칠치 입력 시</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>약품 목록</h2>
+    <table>
+      <thead><tr><th>약품명</th><th>1회(mL)</th><th>농도</th><th>역가</th><th>환산계수</th><th>1회 칭량(g)</th><th>총 칭량(g)</th><th></th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="8" class="empty">아직 추가된 약품이 없습니다. 위에서 약품을 추가하세요.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+"use strict";
+var PRESETS=[
+  {name:"아목시실린",conc:50,pot:0.25},
+  {name:"세푸록심",conc:25,pot:0.05},
+  {name:"클래리트로마이신",conc:25,pot:0.03547},
+  {name:"세파클러",conc:25,pot:0.0375},
+  {name:"세프디니르",conc:25,pot:0.05}
+];
+var drugs=[];
+function $(id){return document.getElementById(id);}
+function round(n,d){var p=Math.pow(10,d);return Math.round(n*p)/p;}
+function calc(d){
+  var k=d.conc/(1000*d.pot);
+  var m=d.vol*k;
+  var t=(d.freq>0&&d.days>0)?d.vol*d.freq*d.days*k:null;
+  return {k:k,m:m,t:t};
+}
+function renderPresets(){
+  var box=$("presets");box.innerHTML="";
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button");
+    b.className="preset";
+    b.innerHTML=p.name+" <small>"+p.conc+" mg/mL · 역가 "+p.pot+"</small>";
+    b.onclick=function(){$("i-name").value=p.name;$("i-conc").value=p.conc;$("i-pot").value=p.pot;$("i-vol").focus();};
+    box.appendChild(b);
+  });
+}
+function renderResult(d){
+  if(!d){$("r-k").textContent="—";$("r-m").textContent="—";$("r-t").textContent="—";return;}
+  var r=calc(d);
+  $("r-k").textContent=round(r.k,4);
+  $("r-m").textContent=round(r.m,2);
+  $("r-t").textContent=r.t!=null?round(r.t,2):"—";
+  $("r-kf").textContent=d.conc+" ÷ (1000 × "+d.pot+")";
+  $("r-mf").textContent=d.vol+" mL × "+round(r.k,4);
+  $("r-tf").textContent=r.t!=null?(d.vol+" mL × "+d.freq+"회 × "+d.days+"일 × "+round(r.k,4)):"1일 횟수·며칠치 입력 시";
+}
+function renderTable(){
+  var tb=$("tbody");
+  if(drugs.length===0){tb.innerHTML='<tr><td colspan="8" class="empty">아직 추가된 약품이 없습니다. 위에서 약품을 추가하세요.</td></tr>';$("csv").disabled=true;return;}
+  tb.innerHTML="";
+  drugs.forEach(function(d,i){
+    var r=calc(d);
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+d.name+"</td><td>"+d.vol+"</td><td>"+d.conc+"</td><td>"+d.pot+"</td><td>"+round(r.k,4)+"</td><td>"+round(r.m,2)+"</td><td>"+(r.t!=null?round(r.t,2):"—")+"</td><td><button class='del' data-i='"+i+"'>삭제</button></td>";
+    tb.appendChild(tr);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".del"),function(b){
+    b.onclick=function(){drugs.splice(+b.getAttribute("data-i"),1);renderTable();renderResult(drugs.length?drugs[drugs.length-1]:null);};
+  });
+  $("csv").disabled=false;
+}
+function addDrug(){
+  var name=$("i-name").value.trim();
+  var vol=parseFloat($("i-vol").value);
+  var conc=parseFloat($("i-conc").value);
+  var pot=parseFloat($("i-pot").value);
+  var freq=parseInt($("i-freq").value,10);
+  var days=parseInt($("i-days").value,10);
+  if(!name||!(vol>0)||!(conc>0)||!(pot>0)||pot>1){alert("약품명·1회 분량·농도·역가(0<역가≤1)를 올바르게 입력하세요.");return;}
+  var d={name:name,vol:vol,conc:conc,pot:pot,freq:(freq>0?freq:0),days:(days>0?days:0)};
+  drugs.push(d);
+  renderTable();renderResult(d);
+  ["i-name","i-vol","i-conc","i-pot","i-freq","i-days"].forEach(function(id){$(id).value="";});
+  $("i-name").focus();
+}
+function downloadCSV(){
+  var head="약품명,처방 용량(mL),농도(mg/mL),역가,환산계수(g/mL),칭량 질량(g),총 칭량 질량(g),계산 일시";
+  var now=new Date();
+  var ts=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2)+" "+("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
+  var rows=drugs.map(function(d){
+    var r=calc(d);
+    return [d.name,d.vol,d.conc,d.pot,round(r.k,4),round(r.m,2),(r.t!=null?round(r.t,2):""),ts].join(",");
+  });
+  var blob=new Blob(["﻿"+head+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="건조시럽_"+now.getFullYear()+("0"+(now.getMonth()+1)).slice(-2)+("0"+now.getDate()).slice(-2)+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+$("add").onclick=addDrug;
+$("csv").onclick=downloadCSV;
+renderPresets();renderTable();
+</script>
+</body>
+</html>
