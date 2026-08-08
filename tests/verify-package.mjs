@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { constants } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,4 +27,68 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-console.log("PASS: 패키지 필수 파일이 모두 있습니다.");
+const data = JSON.parse(
+  await readFile(resolve(root, "data/dry-syrups-v1.json"), "utf8"),
+);
+const cases = JSON.parse(
+  await readFile(resolve(root, "tests/calculation-cases-v1.json"), "utf8"),
+);
+
+const failures = [];
+const tolerance = 1e-6;
+const close = (left, right) => Math.abs(left - right) <= tolerance;
+if (data.schemaVersion !== 1) failures.push("schemaVersion은 1이어야 합니다.");
+if (data.products?.length !== 10) failures.push("기본 품목은 정확히 10개여야 합니다.");
+if (new Set((data.products ?? []).map(({ id }) => id)).size !== data.products?.length) {
+  failures.push("제품 ID는 서로 달라야 합니다.");
+}
+
+for (const product of data.products ?? []) {
+  const { amountMg, volumeMl, mgPerMl } = product.concentration;
+  const { activeG, productG, ratio } = product.potency;
+  const calculatedConcentration = amountMg / volumeMl;
+  const calculatedRatio = activeG / productG;
+  const calculatedFactor = calculatedConcentration / (1000 * calculatedRatio);
+  if (!close(calculatedConcentration, mgPerMl)) {
+    failures.push(`${product.id}: 농도가 원자료와 일치하지 않습니다.`);
+  }
+  if (!close(calculatedRatio, ratio)) {
+    failures.push(`${product.id}: 역가비가 원자료와 일치하지 않습니다.`);
+  }
+  if (!close(calculatedFactor, product.expectedFactorGPerMl)) {
+    failures.push(`${product.id}: 환산계수가 공식과 일치하지 않습니다.`);
+  }
+  if (product.status !== "official-source-verified") {
+    failures.push(`${product.id}: 공식 출처 검증 상태가 없습니다.`);
+  }
+  if (!product.source?.url?.startsWith("https://nedrug.mfds.go.kr/")) {
+    failures.push(`${product.id}: 식약처 출처 URL이 없습니다.`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(product.source?.verifiedAt ?? "")) {
+    failures.push(`${product.id}: 출처 검증일 형식이 잘못됐습니다.`);
+  }
+}
+
+if ((cases.normalCases?.length ?? 0) < 5) {
+  failures.push("정상 계산 사례가 5개 미만입니다.");
+}
+if ((cases.errorCases?.length ?? 0) < 4) {
+  failures.push("오류 계산 사례가 4개 미만입니다.");
+}
+for (const testCase of cases.normalCases ?? []) {
+  const factor = testCase.concentrationMgPerMl / (1000 * testCase.potencyRatio);
+  const mass = testCase.prescribedVolumeMl * factor;
+  if (!close(factor, testCase.expectedFactorGPerMl)) {
+    failures.push(`${testCase.name}: 정상 사례 환산계수가 틀렸습니다.`);
+  }
+  if (!close(mass, testCase.expectedWeighingMassG)) {
+    failures.push(`${testCase.name}: 정상 사례 칭량 질량이 틀렸습니다.`);
+  }
+}
+
+if (failures.length > 0) {
+  for (const failure of failures) console.error(`FAIL: ${failure}`);
+  process.exit(1);
+}
+
+console.log("PASS: 10개 품목 데이터와 계산 사례가 유효합니다.");

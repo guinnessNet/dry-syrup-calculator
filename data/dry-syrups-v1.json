@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "1.0.0",
+  "verifiedAt": "2026-08-08",
+  "purpose": "건조시럽 환산계수 계산기 교육용 기본 데이터",
+  "formula": {
+    "concentrationMgPerMl": "amountMg / volumeMl",
+    "potencyRatio": "activeG / productG",
+    "factorGPerMl": "concentrationMgPerMl / (1000 * potencyRatio)",
+    "weighMassG": "prescribedVolumeMl * factorGPerMl"
+  },
+  "warning": "교육·업무보조용 데이터입니다. 실제 조제 전 최신 허가사항, 제품 라벨과 약국의 검수 절차를 확인하십시오.",
+  "products": [
+    {
+      "id": "kyongbo-cefpodoxime-50-5",
+      "productNameKo": "경보세프포독심프록세틸건조시럽",
+      "ingredientNameKo": "세프포독심프록세틸",
+      "ingredientINN": "cefpodoxime proxetil",
+      "concentration": { "amountMg": 50, "volumeMl": 5, "mgPerMl": 10 },
+      "potency": { "activeG": 5, "productG": 100, "ratio": 0.05 },
+      "expectedFactorGPerMl": 0.2,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 201507366)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201507366",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "현탁액 5mL당 50mg(역가), 이 약 100g 중 세프포독심프록세틸 5,000mg(역가)"
+      }
+    },
+    {
+      "id": "ceclor-125-5",
+      "productNameKo": "시클러건조시럽125mg/5mL",
+      "ingredientNameKo": "세파클러수화물",
+      "ingredientINN": "cefaclor hydrate",
+      "concentration": { "amountMg": 125, "volumeMl": 5, "mgPerMl": 25 },
+      "potency": { "activeG": 3.75, "productG": 100, "ratio": 0.0375 },
+      "expectedFactorGPerMl": 0.666666667,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200400464)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200400464",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "현탁액 5mL당 세파클러 125mg, 이 약 100g 중 세파클러수화물 3.75g(세파클러로서 역가)"
+      }
+    },
+    {
+      "id": "hanmi-klary-125-5",
+      "productNameKo": "클래리건조시럽125mg/5mL",
+      "ingredientNameKo": "클래리트로마이신",
+      "ingredientINN": "clarithromycin",
+      "concentration": { "amountMg": 125, "volumeMl": 5, "mgPerMl": 25 },
+      "potency": { "activeG": 3.547, "productG": 100, "ratio": 0.03547 },
+      "expectedFactorGPerMl": 0.704820975,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200308397)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200308397",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "제품명 기준 현탁액 5mL당 125mg, 이 약 100g 중 클래리트로마이신 3,547mg"
+      }
+    },
+    {
+      "id": "claris-250-5",
+      "productNameKo": "크래리스건조시럽250mg/5mL",
+      "ingredientNameKo": "클래리트로마이신",
+      "ingredientINN": "clarithromycin",
+      "concentration": { "amountMg": 250, "volumeMl": 5, "mgPerMl": 50 },
+      "potency": { "activeG": 6.449, "productG": 100, "ratio": 0.06449 },
+      "expectedFactorGPerMl": 0.775314002,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200604204)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200604204",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "제품명 기준 현탁액 5mL당 250mg, 이 약 100g 중 클래리트로마이신으로서 6,449mg(역가)"
+      }
+    },
+    {
+      "id": "azimax-600-15",
+      "productNameKo": "아지맥스건조시럽600mg/15mL",
+      "ingredientNameKo": "아지트로마이신수화물",
+      "ingredientINN": "azithromycin hydrate",
+      "concentration": { "amountMg": 600, "volumeMl": 15, "mgPerMl": 40 },
+      "potency": { "activeG": 4.779, "productG": 100, "ratio": 0.04779 },
+      "expectedFactorGPerMl": 0.836995187,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200801059)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200801059",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "조제 후 15mL당 600mg(역가), 이 약 100g 중 아지트로마이신 역가로서 4.779g"
+      }
+    },
+    {
+      "id": "zithromax-600-15",
+      "productNameKo": "지스로맥스건조시럽600mg/15mL",
+      "ingredientNameKo": "아지트로마이신수화물",
+      "ingredientINN": "azithromycin hydrate",
+      "concentration": { "amountMg": 600, "volumeMl": 15, "mgPerMl": 40 },
+      "potency": { "activeG": 5.008, "productG": 100, "ratio": 0.05008 },
+      "expectedFactorGPerMl": 0.798722045,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200511061)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200511061",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "조제 후 15mL당 600mg(역가), 이 약 100g 중 아지트로마이신수화물 5.008g"
+      }
+    },
+    {
+      "id": "seropazil-125-5",
+      "productNameKo": "세로파질건조시럽125mg/5mL",
+      "ingredientNameKo": "세프프로질수화물",
+      "ingredientINN": "cefprozil hydrate",
+      "concentration": { "amountMg": 125, "volumeMl": 5, "mgPerMl": 25 },
+      "potency": { "activeG": 5, "productG": 100, "ratio": 0.05 },
+      "expectedFactorGPerMl": 0.5,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200400918)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200400918",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "현탁액 5mL당 세프프로질 125mg(역가), 이 약 100g 중 세프프로질수화물 5.0g(역가)"
+      }
+    },
+    {
+      "id": "hanmiflu-6-1",
+      "productNameKo": "한미플루현탁용분말6mg/mL",
+      "ingredientNameKo": "오셀타미비르",
+      "ingredientINN": "oseltamivir",
+      "concentration": { "amountMg": 6, "volumeMl": 1, "mgPerMl": 6 },
+      "potency": { "activeG": 4.74, "productG": 100, "ratio": 0.0474 },
+      "expectedFactorGPerMl": 0.126582278,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 201600829)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201600829",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "제품명 기준 현탁액 1mL당 6mg, 이 약 약 100g 중 오셀타미비르 4.74g"
+      }
+    },
+    {
+      "id": "diflucan-350-35",
+      "productNameKo": "디푸루칸건조시럽350mg/35mL",
+      "ingredientNameKo": "플루코나졸",
+      "ingredientINN": "fluconazole",
+      "concentration": { "amountMg": 350, "volumeMl": 35, "mgPerMl": 10 },
+      "potency": { "activeG": 1.64, "productG": 100, "ratio": 0.0164 },
+      "expectedFactorGPerMl": 0.609756098,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200511062)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200511062",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "현탁액 농도 10mg/mL(35mL), 이 약 100g 중 플루코나졸 1.64g"
+      }
+    },
+    {
+      "id": "polybutine-4.8-1",
+      "productNameKo": "포리부틴드라이시럽4.8mg/mL",
+      "ingredientNameKo": "트리메부틴",
+      "ingredientINN": "trimebutine",
+      "concentration": { "amountMg": 4.8, "volumeMl": 1, "mgPerMl": 4.8 },
+      "potency": { "activeG": 0.787, "productG": 100, "ratio": 0.00787 },
+      "expectedFactorGPerMl": 0.609911055,
+      "status": "official-source-verified",
+      "source": {
+        "title": "식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 198000169)",
+        "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=198000169",
+        "verifiedAt": "2026-08-08",
+        "status": "official-source-verified",
+        "evidence": "용법 기준 현탁액 15mL당 트리메부틴 72mg, 이 약 100g 중 트리메부틴 787mg"
+      }
+    }
+  ]
+}

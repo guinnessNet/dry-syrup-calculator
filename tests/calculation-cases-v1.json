@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "tolerance": 0.000001,
+  "normalCases": [
+    { "name": "경보세프포독심 30mL", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": 30, "expectedFactorGPerMl": 0.2, "expectedWeighingMassG": 6 },
+    { "name": "시클러 24mL", "concentrationMgPerMl": 25, "potencyRatio": 0.0375, "prescribedVolumeMl": 24, "expectedFactorGPerMl": 0.666666667, "expectedWeighingMassG": 16 },
+    { "name": "클래리 50mL", "concentrationMgPerMl": 25, "potencyRatio": 0.03547, "prescribedVolumeMl": 50, "expectedFactorGPerMl": 0.704820975, "expectedWeighingMassG": 35.241048774 },
+    { "name": "크래리스 20mL", "concentrationMgPerMl": 50, "potencyRatio": 0.06449, "prescribedVolumeMl": 20, "expectedFactorGPerMl": 0.775314002, "expectedWeighingMassG": 15.506280044 },
+    { "name": "아지맥스 15mL", "concentrationMgPerMl": 40, "potencyRatio": 0.04779, "prescribedVolumeMl": 15, "expectedFactorGPerMl": 0.836995187, "expectedWeighingMassG": 12.554927809 },
+    { "name": "한미플루 60mL", "concentrationMgPerMl": 6, "potencyRatio": 0.0474, "prescribedVolumeMl": 60, "expectedFactorGPerMl": 0.126582278, "expectedWeighingMassG": 7.594936709 }
+  ],
+  "errorCases": [
+    { "name": "처방량 0", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": 0, "expectedError": "positive-finite-required" },
+    { "name": "음수 처방량", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": -1, "expectedError": "positive-finite-required" },
+    { "name": "역가 0", "concentrationMgPerMl": 10, "potencyRatio": 0, "prescribedVolumeMl": 10, "expectedError": "positive-finite-required" },
+    { "name": "숫자가 아닌 값", "concentrationMgPerMl": "NaN", "potencyRatio": 0.05, "prescribedVolumeMl": 10, "expectedError": "positive-finite-required" },
+    { "name": "역가 100% 초과", "concentrationMgPerMl": 10, "potencyRatio": 1.01, "prescribedVolumeMl": 10, "expectedError": "potency-out-of-range" }
+  ]
+}
