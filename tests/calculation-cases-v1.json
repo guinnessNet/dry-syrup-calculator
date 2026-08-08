@@ -12,8 +12,8 @@
   "errorCases": [
     { "name": "처방량 0", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": 0, "expectedError": "positive-finite-required" },
     { "name": "음수 처방량", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": -1, "expectedError": "positive-finite-required" },
-    { "name": "역가 0", "concentrationMgPerMl": 10, "potencyRatio": 0, "prescribedVolumeMl": 10, "expectedError": "positive-finite-required" },
-    { "name": "숫자가 아닌 값", "concentrationMgPerMl": "NaN", "potencyRatio": 0.05, "prescribedVolumeMl": 10, "expectedError": "positive-finite-required" },
+    { "name": "역가 0", "concentrationMgPerMl": 10, "potencyRatio": 0, "prescribedVolumeMl": 10, "expectedError": "potency-out-of-range" },
+    { "name": "숫자가 아닌 값", "concentrationMgPerMl": "NaN", "potencyRatio": 0.05, "prescribedVolumeMl": 10, "expectedError": "invalid-number" },
     { "name": "역가 100% 초과", "concentrationMgPerMl": 10, "potencyRatio": 1.01, "prescribedVolumeMl": 10, "expectedError": "potency-out-of-range" }
   ]
 }

@@ -40,9 +40,16 @@ const failures = [];
 const tolerance = 1e-6;
 const close = (left, right) => Math.abs(left - right) <= tolerance;
 if (data.schemaVersion !== 1) failures.push("schemaVersion은 1이어야 합니다.");
+if (data.dataVersion !== "1.0.0") failures.push("dataVersion은 1.0.0이어야 합니다.");
+if (!/^\d{4}-\d{2}-\d{2}$/.test(data.verifiedAt ?? "")) {
+  failures.push("정본 데이터 검증일 형식이 잘못됐습니다.");
+}
 if (data.products?.length !== 10) failures.push("기본 품목은 정확히 10개여야 합니다.");
 if (new Set((data.products ?? []).map(({ id }) => id)).size !== data.products?.length) {
   failures.push("제품 ID는 서로 달라야 합니다.");
+}
+if (new Set((data.products ?? []).map(({ productNameKo }) => productNameKo)).size !== data.products?.length) {
+  failures.push("공식 제품명은 서로 달라야 합니다.");
 }
 
 for (const product of data.products ?? []) {
@@ -51,6 +58,12 @@ for (const product of data.products ?? []) {
   const calculatedConcentration = amountMg / volumeMl;
   const calculatedRatio = activeG / productG;
   const calculatedFactor = calculatedConcentration / (1000 * calculatedRatio);
+  const numericValues = [amountMg, volumeMl, mgPerMl, activeG, productG, ratio, product.expectedFactorGPerMl];
+
+  if (!numericValues.every((value) => Number.isFinite(value) && value > 0)) {
+    failures.push(`${product.id}: 계산 필드는 모두 0보다 큰 유한한 숫자여야 합니다.`);
+  }
+  if (ratio > 1) failures.push(`${product.id}: 역가비는 1 이하여야 합니다.`);
   if (!close(calculatedConcentration, mgPerMl)) {
     failures.push(`${product.id}: 농도가 원자료와 일치하지 않습니다.`);
   }
@@ -65,6 +78,16 @@ for (const product of data.products ?? []) {
   }
   if (!product.source?.url?.startsWith("https://nedrug.mfds.go.kr/")) {
     failures.push(`${product.id}: 식약처 출처 URL이 없습니다.`);
+  }
+  if (!/^\d+$/.test(product.source?.itemSeq ?? "")) {
+    failures.push(`${product.id}: 식약처 품목기준코드가 없습니다.`);
+  } else {
+    if (!product.source.url.endsWith(`itemSeq=${product.source.itemSeq}`)) {
+      failures.push(`${product.id}: 출처 URL과 품목기준코드가 다릅니다.`);
+    }
+    if (!product.source.title.includes(product.source.itemSeq)) {
+      failures.push(`${product.id}: 출처 제목과 품목기준코드가 다릅니다.`);
+    }
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(product.source?.verifiedAt ?? "")) {
     failures.push(`${product.id}: 출처 검증일 형식이 잘못됐습니다.`);
@@ -85,6 +108,20 @@ for (const testCase of cases.normalCases ?? []) {
   }
   if (!close(mass, testCase.expectedWeighingMassG)) {
     failures.push(`${testCase.name}: 정상 사례 칭량 질량이 틀렸습니다.`);
+  }
+}
+
+const validateInputs = ({ concentrationMgPerMl, potencyRatio, prescribedVolumeMl }) => {
+  const values = [concentrationMgPerMl, potencyRatio, prescribedVolumeMl].map(Number);
+  if (!values.every(Number.isFinite)) return "invalid-number";
+  if (potencyRatio <= 0 || potencyRatio > 1) return "potency-out-of-range";
+  if (concentrationMgPerMl <= 0 || prescribedVolumeMl <= 0) return "positive-finite-required";
+  return null;
+};
+for (const testCase of cases.errorCases ?? []) {
+  const actualError = validateInputs(testCase);
+  if (actualError !== testCase.expectedError) {
+    failures.push(`${testCase.name}: 예상 오류 ${testCase.expectedError}, 실제 ${actualError}`);
   }
 }
 

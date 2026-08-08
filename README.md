@@ -10,10 +10,6 @@ Claude 웹 새 대화에 아래 문장 한 줄만 입력한다.
 
 [START-HERE.md](./START-HERE.md)가 행동 명세, 공식 자료로 확인한 10개 기본 품목 JSON, 계산 테스트로 Claude를 안내한다. 생성되는 화면 디자인은 매번 달라질 수 있지만 산식과 기능 경계는 같다.
 
-## 기존 완성 예시 열기
-
-[dry-syrup-calculator.html 원시 파일](https://raw.githubusercontent.com/guinnessNet/dry-syrup-calculator/main/dry-syrup-calculator.html)을 내려받아 브라우저에서 열 수 있다. 이 파일은 초기 UI 예시이며 현재 패키지의 기능·데이터 정본은 아니다. 새 계산기는 위의 `START-HERE.md` 경로로 생성하는 것을 권장한다.
-
 ## 패키지 정본
 
 - [BUILD-SPEC.md](./BUILD-SPEC.md): 생성될 계산기의 필수 기능과 금지 기능
@@ -49,4 +45,4 @@ node tests/verify-package.mjs
 - 교육·업무보조용이며 실제 조제 전 최신 허가사항과 제품 라벨을 다시 확인한다.
 - 체중, 연령, 진단명, 적정용량, 최대용량을 입력하거나 계산하지 않는다.
 - 환자 식별정보를 저장하거나 전송하지 않는다.
-- 목록 밖 제품은 농도와 제품 분말 역가를 사용자가 직접 확인해 입력한다.
+- 목록 밖 제품을 임의로 추가하거나 농도·역가를 추정하지 않는다.
