@@ -1,5 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import { constants } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,6 +34,7 @@ const data = JSON.parse(
 const cases = JSON.parse(
   await readFile(resolve(root, "tests/calculation-cases-v1.json"), "utf8"),
 );
+const startHere = await readFile(resolve(root, "START-HERE.md"), "utf8");
 
 const failures = [];
 const tolerance = 1e-6;
@@ -86,9 +88,30 @@ for (const testCase of cases.normalCases ?? []) {
   }
 }
 
+const fallbackMatch = startHere.match(/```json\s*([\s\S]*?)\s*```/);
+const hashMatch = startHere.match(/`DATA_SHA256`: `([a-f0-9]{64})`/);
+if (!fallbackMatch) {
+  failures.push("START-HERE fallback JSON을 찾을 수 없습니다.");
+} else {
+  try {
+    const fallback = JSON.parse(fallbackMatch[1]);
+    const canonical = JSON.stringify(data);
+    const fallbackCanonical = JSON.stringify(fallback);
+    const actualHash = createHash("sha256").update(fallbackCanonical).digest("hex");
+    if (fallbackCanonical !== canonical) {
+      failures.push("START-HERE fallback과 정본 JSON이 다릅니다.");
+    }
+    if (actualHash !== hashMatch?.[1]) {
+      failures.push("START-HERE DATA_SHA256이 fallback과 다릅니다.");
+    }
+  } catch (error) {
+    failures.push(`START-HERE fallback JSON 파싱 실패: ${error.message}`);
+  }
+}
+
 if (failures.length > 0) {
   for (const failure of failures) console.error(`FAIL: ${failure}`);
   process.exit(1);
 }
 
-console.log("PASS: 10개 품목 데이터와 계산 사례가 유효합니다.");
+console.log("PASS: 10개 제품, 계산 사례, START-HERE fallback이 모두 일치합니다.");
