@@ -39,6 +39,18 @@ const startHere = await readFile(resolve(root, "START-HERE.md"), "utf8");
 const failures = [];
 const tolerance = 1e-6;
 const close = (left, right) => Math.abs(left - right) <= tolerance;
+const expectedOfficialItems = new Map([
+  ["kyongbo-cefpodoxime-50-5", ["201507366", "경보세프포독심프록세틸건조시럽"]],
+  ["ceclor-125-5", ["200400464", "시클러건조시럽125밀리그램/5밀리리터(세파클러수화물)"]],
+  ["hanmi-klary-125-5", ["200308397", "클래리건조시럽125mg/5ml(클래리트로마이신)"]],
+  ["claris-250-5", ["200604204", "크래리스건조시럽250밀리그램/5밀리리터(클래리트로마이신)"]],
+  ["azimax-600-15", ["200801059", "아지맥스건조시럽(아지트로마이신수화물)"]],
+  ["cefosime-50-5", ["201406031", "세포심건조시럽50mg/5mL(세프포독심프록세틸)"]],
+  ["seropazil-125-5", ["200400918", "세로파질건조시럽(세프프로질수화물125mg(역가)/5mL)"]],
+  ["hanmiflu-6-1", ["201600829", "한미플루현탁용분말6mg/mL(오셀타미비르)"]],
+  ["diflucan-350-35", ["200511062", "디푸루칸건조시럽(플루코나졸)"]],
+  ["polybutine-4.8-1", ["198000169", "포리부틴드라이시럽(트리메부틴)"]],
+]);
 if (data.schemaVersion !== 1) failures.push("schemaVersion은 1이어야 합니다.");
 if (data.dataVersion !== "1.0.0") failures.push("dataVersion은 1.0.0이어야 합니다.");
 if (!/^\d{4}-\d{2}-\d{2}$/.test(data.verifiedAt ?? "")) {
@@ -75,6 +87,21 @@ for (const product of data.products ?? []) {
   }
   if (product.status !== "official-source-verified") {
     failures.push(`${product.id}: 공식 출처 검증 상태가 없습니다.`);
+  }
+  const expectedOfficial = expectedOfficialItems.get(product.id);
+  if (!expectedOfficial) {
+    failures.push(`${product.id}: 검증기에 등록되지 않은 제품입니다.`);
+  } else if (
+    product.source?.itemSeq !== expectedOfficial[0] ||
+    product.productNameKo !== expectedOfficial[1]
+  ) {
+    failures.push(`${product.id}: 식약처 품목기준코드 또는 공식 제품명이 검증 목록과 다릅니다.`);
+  }
+  if (product.source?.status !== "official-source-verified") {
+    failures.push(`${product.id}: 출처 객체의 검증 상태가 없습니다.`);
+  }
+  if (typeof product.source?.evidence !== "string" || product.source.evidence.trim().length < 10) {
+    failures.push(`${product.id}: 공식 자료에서 옮긴 근거 문장이 없습니다.`);
   }
   if (!product.source?.url?.startsWith("https://nedrug.mfds.go.kr/")) {
     failures.push(`${product.id}: 식약처 출처 URL이 없습니다.`);
