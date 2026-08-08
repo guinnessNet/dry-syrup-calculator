@@ -2,7 +2,7 @@
 
 당신은 지금 이 공개 저장소를 읽고, 사용자가 바로 내려받아 쓸 수 있는 **단일 HTML 건조시럽 환산계수·칭량 질량 계산기**를 완성해야 한다. 추가 질문은 하지 말고 아래 순서대로 진행하라.
 
-1. 같은 저장소의 [BUILD-SPEC.md](https://github.com/guinnessNet/dry-syrup-calculator/blob/main/BUILD-SPEC.md), [정본 데이터](https://github.com/guinnessNet/dry-syrup-calculator/blob/main/data/dry-syrups-v1.json), [계산 사례](https://github.com/guinnessNet/dry-syrup-calculator/blob/main/tests/calculation-cases-v1.json)를 모두 읽는다.
+1. 같은 릴리스의 [BUILD-SPEC.md](https://raw.githubusercontent.com/guinnessNet/dry-syrup-calculator/v1.0.0/BUILD-SPEC.md), [정본 데이터](https://raw.githubusercontent.com/guinnessNet/dry-syrup-calculator/v1.0.0/data/dry-syrups-v1.json), [계산 사례](https://raw.githubusercontent.com/guinnessNet/dry-syrup-calculator/v1.0.0/tests/calculation-cases-v1.json)를 모두 읽는다.
 2. 데이터의 `schemaVersion`이 `1`이고 `dataVersion`이 `1.0.0`인지 확인한다.
 3. 아래 fallback JSON의 정규화 SHA-256이 `DATA_SHA256` 값과 일치하는지 확인한다. 링크의 JSON을 읽을 수 있으면 그 파일을 우선하고, 읽지 못하면 fallback을 사용한다.
 4. `BUILD-SPEC.md`의 `MUST`와 `MUST NOT`을 모두 지킨다. UI의 색상·글꼴·레이아웃은 자유롭게 설계한다.
