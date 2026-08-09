@@ -8,12 +8,12 @@ Claude 웹 새 대화에 아래 문장 한 줄만 입력한다.
 
 > https://raw.githubusercontent.com/guinnessNet/dry-syrup-calculator/main/START-HERE.md 경로로 들어가서 내용을 확인하고, 지침대로 건조시럽 환산계수 계산기를 만들어줘.
 
-[START-HERE.md](./START-HERE.md)가 행동 명세, 공식 자료로 확인한 10개 기본 품목 JSON, 계산 테스트로 Claude를 안내한다. 생성되는 화면 디자인은 매번 달라질 수 있지만 산식과 기능 경계는 같다.
+[START-HERE.md](./START-HERE.md)가 행동 명세, 공식 자료로 확인한 11개 기본 품목 JSON, 계산 테스트로 Claude를 안내한다. 생성되는 화면 디자인은 매번 달라질 수 있지만 산식과 기능 경계는 같다.
 
 ## 패키지 정본
 
 - [BUILD-SPEC.md](./BUILD-SPEC.md): 생성될 계산기의 필수 기능과 금지 기능
-- [dry-syrups-v1.json](./data/dry-syrups-v1.json): 공식 허가정보로 확인한 기본 품목 10개
+- [dry-syrups-v1.json](./data/dry-syrups-v1.json): 공식 허가정보로 확인한 기본 품목 11개
 - [calculation-cases-v1.json](./tests/calculation-cases-v1.json): 정상·오류 계산 사례
 - [verify-package.mjs](./tests/verify-package.mjs): 산식, 데이터, fallback 동기화 검사
 
@@ -31,6 +31,8 @@ node tests/verify-package.mjs
 환산계수 K(g/mL)    = C ÷ (1000 × P)
 칭량 질량 M(g)      = 처방 용량(mL) × K
 ```
+
+공식 포장·조제비가 직접 제시된 제품은 `K = 제품 분말 질량(g) ÷ 최종 부피(mL)`를 우선한다. 파목신시럽은 `387.5g ÷ 500mL = 0.775g/mL`이다.
 
 중간값을 반올림하지 않고 마지막 표시 단계에서만 반올림한다.
 
