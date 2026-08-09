@@ -35,6 +35,7 @@ const cases = JSON.parse(
   await readFile(resolve(root, "tests/calculation-cases-v1.json"), "utf8"),
 );
 const startHere = await readFile(resolve(root, "START-HERE.md"), "utf8");
+const exampleHtml = await readFile(resolve(root, "dry-syrup-calculator.html"), "utf8");
 
 const failures = [];
 const tolerance = 1e-6;
@@ -137,6 +138,16 @@ if ((cases.normalCases?.length ?? 0) < 5) {
 }
 if ((cases.errorCases?.length ?? 0) < 4) {
   failures.push("오류 계산 사례가 4개 미만입니다.");
+}
+
+if (!exampleHtml.includes("파목신시럽(아목시실린수화물)")) {
+  failures.push("예시 HTML에 파목신이 없습니다.");
+}
+if (!exampleHtml.includes('"powderMassG":387.5')) {
+  failures.push("예시 HTML에 파목신 조제 질량이 없습니다.");
+}
+if (!exampleHtml.includes('"finalVolumeMl":500')) {
+  failures.push("예시 HTML에 파목신 최종 부피가 없습니다.");
 }
 const factorFromCase = (testCase) => {
   if (testCase.factorMethod === "direct-preparation-ratio") {

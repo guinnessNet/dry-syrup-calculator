@@ -2,178 +2,580 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>건조시럽 환산계수 계산기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건조시럽 환산계수·칭량 질량 계산기</title>
 <style>
-  :root{--bg:#f4f6f8;--card:#fff;--line:#dde3ea;--ink:#1d2733;--sub:#5b6b7c;--accent:#1a73c1;--warn:#fff4e5;--warnln:#e8a33d;--ok:#0f7b4a}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
-  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}
-  h1{font-size:22px;margin:0 0 4px}
-  .sub{color:var(--sub);font-size:13px;margin:0 0 18px}
-  .warn{background:var(--warn);border:1px solid var(--warnln);border-radius:8px;padding:12px 14px;font-size:13px;color:#7a521a;margin-bottom:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
-  .card h2{font-size:14px;margin:0 0 12px;color:var(--sub);font-weight:600;letter-spacing:.02em}
-  .presets{display:flex;flex-wrap:wrap;gap:8px}
-  .preset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
-  .preset:hover{border-color:var(--accent);color:var(--accent)}
-  .preset small{color:var(--sub);margin-left:5px}
-  .form{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr .8fr .8fr auto;gap:10px;align-items:end}
-  .f label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
-  .f input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-size:14px}
-  .add{padding:10px 16px;border:0;background:var(--accent);color:#fff;border-radius:7px;font-size:14px;cursor:pointer;white-space:nowrap}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
-  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
-  th:first-child,td:first-child{text-align:left}
-  th{color:var(--sub);font-weight:600}
-  .del{border:0;background:none;color:#c0392b;cursor:pointer;font-size:13px}
-  .empty{color:var(--sub);font-size:13px;text-align:center;padding:18px}
-  .result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-  .rc{background:#eef5fb;border:1px solid #cfe1f0;border-radius:9px;padding:16px;text-align:center}
-  .rc .k{font-size:12px;color:var(--sub);margin-bottom:6px}
-  .rc .v{font-size:26px;font-weight:700;color:var(--accent)}
-  .rc .u{font-size:13px;color:var(--sub);margin-top:3px}
-  .rc small{display:block;font-size:11px;color:var(--sub);margin-top:7px}
-  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .csv{padding:8px 14px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:7px;font-size:13px;cursor:pointer}
-  .csv:disabled{border-color:var(--line);color:#aab4bf;cursor:not-allowed}
-  .formula{font-size:12px;color:var(--sub);margin-top:12px}
-  @media(max-width:760px){.form{grid-template-columns:1fr 1fr}.result{grid-template-columns:1fr}}
+  :root{
+    --bg:#f4f6f5;
+    --panel:#ffffff;
+    --ink:#1c2b26;
+    --sub:#5c6b66;
+    --line:#dbe4e0;
+    --accent:#0f7a5c;
+    --accent-dark:#0b5c45;
+    --accent-soft:#e5f4ee;
+    --warn:#8a5a00;
+    --warn-bg:#fff4e0;
+    --warn-line:#f0c977;
+    --err:#b3261e;
+    --err-bg:#fde8e6;
+    --focus:#0f7a5c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.5;
+    padding:20px;
+    min-height:100vh;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+  header{margin-bottom:20px;}
+  header h1{
+    font-size:1.5rem;
+    margin:0 0 6px;
+    color:var(--accent-dark);
+  }
+  header p{
+    margin:0;
+    color:var(--sub);
+    font-size:0.92rem;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 1px 3px rgba(20,40,32,0.05);
+  }
+  .card h2{
+    font-size:1.05rem;
+    margin:0 0 14px;
+    color:var(--accent-dark);
+  }
+  label{
+    display:block;
+    font-weight:600;
+    font-size:0.92rem;
+    margin-bottom:6px;
+    color:var(--ink);
+  }
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  input[type="text"],
+  input[type="number"],
+  select{
+    width:100%;
+    font-size:1rem;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input:focus,select:focus,button:focus,li[role="option"]:focus{
+    outline:3px solid var(--focus);
+    outline-offset:1px;
+  }
+  #productList{
+    list-style:none;
+    margin:10px 0 0;
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:10px;
+    max-height:260px;
+    overflow-y:auto;
+  }
+  #productList li{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    font-size:0.94rem;
+  }
+  #productList li:last-child{border-bottom:none;}
+  #productList li:hover,
+  #productList li:focus{
+    background:var(--accent-soft);
+  }
+  #productList li.selected{
+    background:var(--accent-soft);
+    border-left:4px solid var(--accent);
+    padding-left:8px;
+    font-weight:600;
+  }
+  #productList li .ingredient{
+    display:block;
+    color:var(--sub);
+    font-size:0.82rem;
+    font-weight:400;
+    margin-top:2px;
+  }
+  #productList li .empty{
+    color:var(--sub);
+    font-weight:400;
+    font-style:normal;
+  }
+  .selected-summary{
+    margin-top:14px;
+    padding:12px;
+    background:var(--accent-soft);
+    border-radius:10px;
+    font-size:0.88rem;
+    color:var(--ink);
+    display:none;
+  }
+  .selected-summary.show{display:block;}
+  .selected-summary dt{font-weight:600;color:var(--accent-dark);margin-top:8px;}
+  .selected-summary dt:first-child{margin-top:0;}
+  .selected-summary dd{margin:2px 0 0;color:var(--sub);}
+  .selected-summary a{color:var(--accent-dark);}
+  button{
+    width:100%;
+    padding:13px;
+    font-size:1.02rem;
+    font-weight:700;
+    border:none;
+    border-radius:10px;
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+    font-family:inherit;
+    margin-top:6px;
+  }
+  button:hover{background:var(--accent-dark);}
+  button:disabled{background:#a8b6b0;cursor:not-allowed;}
+  .error-msg{
+    display:none;
+    margin-top:10px;
+    padding:10px 12px;
+    background:var(--err-bg);
+    border:1px solid var(--err);
+    color:var(--err);
+    border-radius:8px;
+    font-size:0.9rem;
+    font-weight:600;
+  }
+  .error-msg.show{display:block;}
+  .result-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:4px;
+  }
+  .result-box{
+    background:var(--accent-soft);
+    border-radius:10px;
+    padding:14px;
+    text-align:center;
+  }
+  .result-box .label{
+    font-size:0.82rem;
+    color:var(--accent-dark);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .result-box .value{
+    font-size:1.4rem;
+    font-weight:800;
+    color:var(--ink);
+    word-break:break-all;
+  }
+  .result-box .unit{
+    font-size:0.85rem;
+    color:var(--sub);
+    font-weight:600;
+  }
+  #resultsSection{display:none;}
+  #resultsSection.show{display:block;}
+  .warning-box{
+    margin-top:16px;
+    padding:12px 14px;
+    background:var(--warn-bg);
+    border:1px solid var(--warn-line);
+    color:var(--warn);
+    border-radius:10px;
+    font-size:0.85rem;
+    line-height:1.55;
+  }
+  .warning-box strong{display:block;margin-bottom:4px;}
+  footer{
+    text-align:center;
+    color:var(--sub);
+    font-size:0.78rem;
+    margin-top:6px;
+  }
+  .sr-only{
+    position:absolute;
+    width:1px;height:1px;
+    padding:0;margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;border:0;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>건조시럽 환산계수 계산기</h1>
-  <p class="sub">처방량만큼만 무게를 재서 조제하기 위한 칭량 질량 계산 — 한 병을 통째로 현탁하지 않습니다.</p>
-
-  <div class="warn">
-    본 계산기는 <b>약사 검증 자료를 직접 입력</b>해 사용하는 보조 도구입니다. 농도·역가는 식약처 의약품안전나라·약학정보원 허가사항에서 약사가 직접 확인해 입력하세요. 최종 복약 안내는 처방전 및 약사 지도를 따릅니다. <b>환자 식별 정보는 입력하지 않습니다.</b>
-  </div>
+  <header>
+    <h1>건조시럽 환산계수·칭량 질량 계산기</h1>
+    <p>제품을 선택하고 처방용량(mL)을 입력하면 환산계수(g/mL)와 칭량 질량(g)을 계산합니다. 오프라인에서 작동하며 입력 데이터는 저장되지 않습니다.</p>
+  </header>
 
   <div class="card">
-    <h2>자주 조제하는 5종 — 탭 한 번으로 농도·역가 자동 입력</h2>
-    <div class="presets" id="presets"></div>
-  </div>
-
-  <div class="card">
-    <h2>약품 추가</h2>
-    <div class="form">
-      <div class="f"><label>약품명</label><input id="i-name" type="text" placeholder="아목시실린"></div>
-      <div class="f"><label>1회 분량 (mL)</label><input id="i-vol" type="number" min="0" step="any" placeholder="6"></div>
-      <div class="f"><label>농도 (mg/mL)</label><input id="i-conc" type="number" min="0" step="any" placeholder="50"></div>
-      <div class="f"><label>역가 (제품 g당 유효성분 g)</label><input id="i-pot" type="number" min="0" max="1" step="any" placeholder="0.25"></div>
-      <div class="f"><label>1일 횟수 (선택)</label><input id="i-freq" type="number" min="0" step="1" placeholder="3"></div>
-      <div class="f"><label>며칠치 (선택)</label><input id="i-days" type="number" min="0" step="1" placeholder="5"></div>
-      <button class="add" id="add">약품 추가</button>
+    <h2>1. 제품 검색·선택</h2>
+    <div class="field">
+      <label for="searchInput">제품명 또는 성분명 검색</label>
+      <input type="text" id="searchInput" placeholder="예: 클래리, 세프포독심" autocomplete="off">
     </div>
-    <p class="formula">환산계수(g/mL) = 농도(mg/mL) ÷ (1000 × 역가) &nbsp;·&nbsp; 칭량 질량(g) = 처방 용량(mL) × 환산계수 &nbsp;·&nbsp; 칭량 후 용매를 부어 총 부피가 처방 용량이 되도록 맞춥니다(추가로 붓지 않음).</p>
+    <ul id="productList" role="listbox" aria-label="건조시럽 제품 목록"></ul>
+    <dl class="selected-summary" id="selectedSummary"></dl>
   </div>
 
   <div class="card">
-    <div class="bar">
-      <h2 style="margin:0">결과 — 마지막 추가 약품</h2>
-      <button class="csv" id="csv" disabled>CSV 내려받기</button>
+    <h2>2. 처방용량 입력</h2>
+    <div class="field">
+      <label for="volumeInput">처방용량 (mL)</label>
+      <input type="number" id="volumeInput" step="any" inputmode="decimal" placeholder="예: 30" disabled>
     </div>
-    <div class="result">
-      <div class="rc"><div class="k">환산계수</div><div class="v" id="r-k">—</div><div class="u">g/mL</div><small id="r-kf">농도 ÷ (1000 × 역가)</small></div>
-      <div class="rc"><div class="k">1회 칭량 질량</div><div class="v" id="r-m">—</div><div class="u">g</div><small id="r-mf">1회 분량 × 환산계수</small></div>
-      <div class="rc"><div class="k">총 칭량 질량</div><div class="v" id="r-t">—</div><div class="u">g</div><small id="r-tf">1일 횟수·며칠치 입력 시</small></div>
+    <button id="calcBtn" type="button" disabled>계산하기</button>
+    <p class="error-msg" id="errorMsg" role="alert"></p>
+  </div>
+
+  <div class="card" id="resultsSection">
+    <h2>계산 결과</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">환산계수</div>
+        <div class="value" id="factorValue">-</div>
+        <div class="unit">g/mL</div>
+      </div>
+      <div class="result-box">
+        <div class="label">칭량 질량</div>
+        <div class="value" id="massValue">-</div>
+        <div class="unit">g</div>
+      </div>
+    </div>
+    <div class="warning-box">
+      <strong>참고</strong>
+      이 결과는 칭량 계산 보조값입니다. 실제 조제 전 최신 제품 허가사항과 약국의 독립 검수 절차를 확인하십시오.
     </div>
   </div>
 
-  <div class="card">
-    <h2>약품 목록</h2>
-    <table>
-      <thead><tr><th>약품명</th><th>1회(mL)</th><th>농도</th><th>역가</th><th>환산계수</th><th>1회 칭량(g)</th><th>총 칭량(g)</th><th></th></tr></thead>
-      <tbody id="tbody"><tr><td colspan="8" class="empty">아직 추가된 약품이 없습니다. 위에서 약품을 추가하세요.</td></tr></tbody>
-    </table>
-  </div>
+  <footer>교육·업무보조용 도구입니다. 진단, 처방 적정성 평가, 용량 추천에는 사용하지 마십시오.</footer>
 </div>
 
 <script>
-"use strict";
-var PRESETS=[
-  {name:"아목시실린",conc:50,pot:0.25},
-  {name:"세푸록심",conc:25,pot:0.05},
-  {name:"클래리트로마이신",conc:25,pot:0.03547},
-  {name:"세파클러",conc:25,pot:0.0375},
-  {name:"세프디니르",conc:25,pot:0.05}
-];
-var drugs=[];
-function $(id){return document.getElementById(id);}
-function round(n,d){var p=Math.pow(10,d);return Math.round(n*p)/p;}
-function calc(d){
-  var k=d.conc/(1000*d.pot);
-  var m=d.vol*k;
-  var t=(d.freq>0&&d.days>0)?d.vol*d.freq*d.days*k:null;
-  return {k:k,m:m,t:t};
-}
-function renderPresets(){
-  var box=$("presets");box.innerHTML="";
-  PRESETS.forEach(function(p){
-    var b=document.createElement("button");
-    b.className="preset";
-    b.innerHTML=p.name+" <small>"+p.conc+" mg/mL · 역가 "+p.pot+"</small>";
-    b.onclick=function(){$("i-name").value=p.name;$("i-conc").value=p.conc;$("i-pot").value=p.pot;$("i-vol").focus();};
-    box.appendChild(b);
+(function(){
+  "use strict";
+
+  // ---- 정본 데이터 (dry-syrups-v1.json, schemaVersion 1 / dataVersion 1.1.0) ----
+  var PRODUCTS = [
+    {"id":"kyongbo-cefpodoxime-50-5","productNameKo":"경보세프포독심프록세틸건조시럽","ingredientNameKo":"세프포독심프록세틸","ingredientINN":"cefpodoxime proxetil","concentration":{"amountMg":50,"volumeMl":5,"mgPerMl":10},"potency":{"activeG":5,"productG":100,"ratio":0.05},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 201507366)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201507366","verifiedAt":"2026-08-08"}},
+    {"id":"ceclor-125-5","productNameKo":"시클러건조시럽125밀리그램/5밀리리터(세파클러수화물)","ingredientNameKo":"세파클러수화물","ingredientINN":"cefaclor hydrate","concentration":{"amountMg":125,"volumeMl":5,"mgPerMl":25},"potency":{"activeG":3.75,"productG":100,"ratio":0.0375},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200400464)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200400464","verifiedAt":"2026-08-08"}},
+    {"id":"hanmi-klary-125-5","productNameKo":"클래리건조시럽125mg/5ml(클래리트로마이신)","ingredientNameKo":"클래리트로마이신","ingredientINN":"clarithromycin","concentration":{"amountMg":125,"volumeMl":5,"mgPerMl":25},"potency":{"activeG":3.547,"productG":100,"ratio":0.03547},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200308397)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200308397","verifiedAt":"2026-08-08"}},
+    {"id":"claris-250-5","productNameKo":"크래리스건조시럽250밀리그램/5밀리리터(클래리트로마이신)","ingredientNameKo":"클래리트로마이신","ingredientINN":"clarithromycin","concentration":{"amountMg":250,"volumeMl":5,"mgPerMl":50},"potency":{"activeG":6.449,"productG":100,"ratio":0.06449},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200604204)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200604204","verifiedAt":"2026-08-08"}},
+    {"id":"azimax-600-15","productNameKo":"아지맥스건조시럽(아지트로마이신수화물)","ingredientNameKo":"아지트로마이신수화물","ingredientINN":"azithromycin hydrate","concentration":{"amountMg":600,"volumeMl":15,"mgPerMl":40},"potency":{"activeG":4.779,"productG":100,"ratio":0.04779},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200801059)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200801059","verifiedAt":"2026-08-08"}},
+    {"id":"cefosime-50-5","productNameKo":"세포심건조시럽50mg/5mL(세프포독심프록세틸)","ingredientNameKo":"세프포독심프록세틸","ingredientINN":"cefpodoxime proxetil","concentration":{"amountMg":50,"volumeMl":5,"mgPerMl":10},"potency":{"activeG":5,"productG":100,"ratio":0.05},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 201406031)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201406031","verifiedAt":"2026-08-08"}},
+    {"id":"seropazil-125-5","productNameKo":"세로파질건조시럽(세프프로질수화물125mg(역가)/5mL)","ingredientNameKo":"세프프로질수화물","ingredientINN":"cefprozil hydrate","concentration":{"amountMg":125,"volumeMl":5,"mgPerMl":25},"potency":{"activeG":5,"productG":100,"ratio":0.05},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200400918)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200400918","verifiedAt":"2026-08-08"}},
+    {"id":"hanmiflu-6-1","productNameKo":"한미플루현탁용분말6mg/mL(오셀타미비르)","ingredientNameKo":"오셀타미비르","ingredientINN":"oseltamivir","concentration":{"amountMg":6,"volumeMl":1,"mgPerMl":6},"potency":{"activeG":4.74,"productG":100,"ratio":0.0474},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 201600829)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=201600829","verifiedAt":"2026-08-08"}},
+    {"id":"diflucan-350-35","productNameKo":"디푸루칸건조시럽(플루코나졸)","ingredientNameKo":"플루코나졸","ingredientINN":"fluconazole","concentration":{"amountMg":350,"volumeMl":35,"mgPerMl":10},"potency":{"activeG":1.64,"productG":100,"ratio":0.0164},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 200511062)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=200511062","verifiedAt":"2026-08-08"}},
+    {"id":"polybutine-4.8-1","productNameKo":"포리부틴드라이시럽(트리메부틴)","ingredientNameKo":"트리메부틴","ingredientINN":"trimebutine","concentration":{"amountMg":4.8,"volumeMl":1,"mgPerMl":4.8},"potency":{"activeG":0.787,"productG":100,"ratio":0.00787},"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 198000169)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=198000169","verifiedAt":"2026-08-08"}},
+    {"id":"pamoxin-amoxicillin-25-1","productNameKo":"파목신시럽(아목시실린수화물)","ingredientNameKo":"아목시실린수화물","ingredientINN":"amoxicillin","concentration":{"amountMg":25,"volumeMl":1,"mgPerMl":25},"potency":{"activeG":3.23,"productG":100,"ratio":0.0323},"factorMethod":"direct-preparation-ratio","directPreparationRatio":{"powderMassG":387.5,"finalVolumeMl":500},"expectedFactorGPerMl":0.775,"source":{"title":"식품의약품안전처 의약품제품정보 상세보기 (품목기준코드 197700130)","url":"https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=197700130","verifiedAt":"2026-08-09"}}
+  ];
+  var DATA_VERIFIED_AT = "2026-08-09";
+  var DATA_WARNING = "교육·업무보조용 데이터입니다. 실제 조제 전 최신 허가사항, 제품 라벨과 약국의 검수 절차를 확인하십시오.";
+
+  var searchInput = document.getElementById("searchInput");
+  var productListEl = document.getElementById("productList");
+  var selectedSummaryEl = document.getElementById("selectedSummary");
+  var volumeInput = document.getElementById("volumeInput");
+  var calcBtn = document.getElementById("calcBtn");
+  var errorMsgEl = document.getElementById("errorMsg");
+  var resultsSection = document.getElementById("resultsSection");
+  var factorValueEl = document.getElementById("factorValue");
+  var massValueEl = document.getElementById("massValue");
+
+  var selectedProduct = null;
+
+  function clearChildren(el){
+    while(el.firstChild){ el.removeChild(el.firstChild); }
+  }
+
+  function hideError(){
+    errorMsgEl.textContent = "";
+    errorMsgEl.classList.remove("show");
+  }
+
+  function showError(msg){
+    errorMsgEl.textContent = msg;
+    errorMsgEl.classList.add("show");
+  }
+
+  function invalidateResults(){
+    resultsSection.classList.remove("show");
+    factorValueEl.textContent = "-";
+    massValueEl.textContent = "-";
+  }
+
+  function renderProductList(filterText){
+    clearChildren(productListEl);
+    var q = (filterText || "").trim().toLowerCase();
+    var matches = PRODUCTS.filter(function(p){
+      if(!q) return true;
+      return p.productNameKo.toLowerCase().indexOf(q) !== -1 ||
+             p.ingredientNameKo.toLowerCase().indexOf(q) !== -1 ||
+             p.ingredientINN.toLowerCase().indexOf(q) !== -1;
+    });
+
+    if(matches.length === 0){
+      var emptyLi = document.createElement("li");
+      var emptySpan = document.createElement("span");
+      emptySpan.className = "empty";
+      emptySpan.textContent = "검색 결과가 없습니다.";
+      emptyLi.appendChild(emptySpan);
+      productListEl.appendChild(emptyLi);
+      return;
+    }
+
+    matches.forEach(function(p){
+      var li = document.createElement("li");
+      li.setAttribute("role","option");
+      li.tabIndex = 0;
+      li.dataset.id = p.id;
+      if(selectedProduct && selectedProduct.id === p.id){
+        li.classList.add("selected");
+        li.setAttribute("aria-selected","true");
+      } else {
+        li.setAttribute("aria-selected","false");
+      }
+
+      var nameSpan = document.createElement("span");
+      nameSpan.textContent = p.productNameKo;
+      li.appendChild(nameSpan);
+
+      var ingSpan = document.createElement("span");
+      ingSpan.className = "ingredient";
+      ingSpan.textContent = p.ingredientNameKo + " (" + p.ingredientINN + ") · " +
+        p.concentration.mgPerMl + "mg/mL";
+      li.appendChild(ingSpan);
+
+      li.addEventListener("click", function(){ selectProduct(p.id); });
+      li.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          selectProduct(p.id);
+        }
+      });
+
+      productListEl.appendChild(li);
+    });
+  }
+
+  function renderSelectedSummary(p){
+    clearChildren(selectedSummaryEl);
+    if(!p){
+      selectedSummaryEl.classList.remove("show");
+      return;
+    }
+
+    var rows = [
+      ["선택한 제품", p.productNameKo],
+      ["성분", p.ingredientNameKo + " (" + p.ingredientINN + ")"],
+      ["표시농도", p.concentration.amountMg + "mg / " + p.concentration.volumeMl + "mL (" + p.concentration.mgPerMl + "mg/mL)"],
+      ["분말 역가", p.potency.activeG + "g / " + p.potency.productG + "g (비율 " + p.potency.ratio + ")"]
+    ];
+    if(p.factorMethod === "direct-preparation-ratio"){
+      rows.push(["환산계수 근거", p.directPreparationRatio.powderMassG + "g ÷ " + p.directPreparationRatio.finalVolumeMl + "mL"]);
+    }
+
+    rows.forEach(function(pair){
+      var dt = document.createElement("dt");
+      dt.textContent = pair[0];
+      var dd = document.createElement("dd");
+      dd.textContent = pair[1];
+      selectedSummaryEl.appendChild(dt);
+      selectedSummaryEl.appendChild(dd);
+    });
+
+    var dtSource = document.createElement("dt");
+    dtSource.textContent = "공식 출처";
+    var ddSource = document.createElement("dd");
+    var a = document.createElement("a");
+    a.href = p.source.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = p.source.title;
+    ddSource.appendChild(a);
+    selectedSummaryEl.appendChild(dtSource);
+    selectedSummaryEl.appendChild(ddSource);
+
+    var dtVerified = document.createElement("dt");
+    dtVerified.textContent = "데이터 검증일";
+    var ddVerified = document.createElement("dd");
+    ddVerified.textContent = p.source.verifiedAt + " (제품 데이터셋 기준일 " + DATA_VERIFIED_AT + ")";
+    selectedSummaryEl.appendChild(dtVerified);
+    selectedSummaryEl.appendChild(ddVerified);
+
+    var dtWarn = document.createElement("dt");
+    dtWarn.textContent = "경고";
+    var ddWarn = document.createElement("dd");
+    ddWarn.textContent = DATA_WARNING;
+    selectedSummaryEl.appendChild(dtWarn);
+    selectedSummaryEl.appendChild(ddWarn);
+
+    selectedSummaryEl.classList.add("show");
+  }
+
+  function selectProduct(id){
+    var p = PRODUCTS.filter(function(x){ return x.id === id; })[0];
+    if(!p) return;
+    selectedProduct = p;
+    renderProductList(searchInput.value);
+    renderSelectedSummary(p);
+    volumeInput.disabled = false;
+    calcBtn.disabled = false;
+    hideError();
+    invalidateResults();
+  }
+
+  function isFiniteNumber(v){
+    return typeof v === "number" && isFinite(v);
+  }
+
+  // 계산 계약: K = C / (1000 * P), M = 처방용량 * K
+  // C: 조제 후 농도(mg/mL), P: 역가비(g/g)
+  function calculate(concentrationMgPerMl, potencyRatio, prescribedVolumeMl){
+    if(!isFiniteNumber(concentrationMgPerMl) || !isFiniteNumber(potencyRatio) || !isFiniteNumber(prescribedVolumeMl)){
+      return { error: "숫자를 확인해 주세요." };
+    }
+    if(concentrationMgPerMl <= 0 || prescribedVolumeMl <= 0){
+      return { error: "0보다 큰 값을 입력해 주세요." };
+    }
+    if(potencyRatio <= 0 || potencyRatio > 1){
+      return { error: "역가는 0보다 크고 1 이하여야 합니다." };
+    }
+    var factor = concentrationMgPerMl / (1000 * potencyRatio);
+    var mass = prescribedVolumeMl * factor;
+    return { factor: factor, mass: mass };
+  }
+
+  function calculateProduct(product, prescribedVolumeMl){
+    if(product.factorMethod !== "direct-preparation-ratio"){
+      return calculate(product.concentration.mgPerMl, product.potency.ratio, prescribedVolumeMl);
+    }
+    var ratio = product.directPreparationRatio || {};
+    if(!isFiniteNumber(ratio.powderMassG) || !isFiniteNumber(ratio.finalVolumeMl) || !isFiniteNumber(prescribedVolumeMl)){
+      return { error: "숫자를 확인해 주세요." };
+    }
+    if(ratio.powderMassG <= 0 || ratio.finalVolumeMl <= 0 || prescribedVolumeMl <= 0){
+      return { error: "0보다 큰 값을 입력해 주세요." };
+    }
+    var factor = ratio.powderMassG / ratio.finalVolumeMl;
+    return { factor: factor, mass: prescribedVolumeMl * factor };
+  }
+
+  function formatNumber(n){
+    // 최소 소수점 넷째 자리까지, 불필요한 후행 0 제거
+    var fixed = n.toFixed(6);
+    fixed = fixed.replace(/0+$/,"");
+    fixed = fixed.replace(/\.$/,"");
+    var parts = fixed.split(".");
+    if(!parts[1] || parts[1].length < 4){
+      fixed = n.toFixed(4);
+    }
+    return fixed;
+  }
+
+  function runCalculation(){
+    hideError();
+    invalidateResults();
+
+    if(!selectedProduct){
+      showError("먼저 제품을 선택해 주세요.");
+      return;
+    }
+
+    var rawVolume = volumeInput.value.trim();
+    var volume = rawVolume === "" ? NaN : Number(rawVolume);
+
+    var result = calculateProduct(selectedProduct, volume);
+
+    if(result.error){
+      showError(result.error);
+      return;
+    }
+
+    factorValueEl.textContent = formatNumber(result.factor);
+    massValueEl.textContent = formatNumber(result.mass);
+    resultsSection.classList.add("show");
+  }
+
+  searchInput.addEventListener("input", function(){
+    renderProductList(searchInput.value);
   });
-}
-function renderResult(d){
-  if(!d){$("r-k").textContent="—";$("r-m").textContent="—";$("r-t").textContent="—";return;}
-  var r=calc(d);
-  $("r-k").textContent=round(r.k,4);
-  $("r-m").textContent=round(r.m,2);
-  $("r-t").textContent=r.t!=null?round(r.t,2):"—";
-  $("r-kf").textContent=d.conc+" ÷ (1000 × "+d.pot+")";
-  $("r-mf").textContent=d.vol+" mL × "+round(r.k,4);
-  $("r-tf").textContent=r.t!=null?(d.vol+" mL × "+d.freq+"회 × "+d.days+"일 × "+round(r.k,4)):"1일 횟수·며칠치 입력 시";
-}
-function renderTable(){
-  var tb=$("tbody");
-  if(drugs.length===0){tb.innerHTML='<tr><td colspan="8" class="empty">아직 추가된 약품이 없습니다. 위에서 약품을 추가하세요.</td></tr>';$("csv").disabled=true;return;}
-  tb.innerHTML="";
-  drugs.forEach(function(d,i){
-    var r=calc(d);
-    var tr=document.createElement("tr");
-    tr.innerHTML="<td>"+d.name+"</td><td>"+d.vol+"</td><td>"+d.conc+"</td><td>"+d.pot+"</td><td>"+round(r.k,4)+"</td><td>"+round(r.m,2)+"</td><td>"+(r.t!=null?round(r.t,2):"—")+"</td><td><button class='del' data-i='"+i+"'>삭제</button></td>";
-    tb.appendChild(tr);
+
+  volumeInput.addEventListener("input", function(){
+    hideError();
+    invalidateResults();
   });
-  Array.prototype.forEach.call(document.querySelectorAll(".del"),function(b){
-    b.onclick=function(){drugs.splice(+b.getAttribute("data-i"),1);renderTable();renderResult(drugs.length?drugs[drugs.length-1]:null);};
+
+  calcBtn.addEventListener("click", runCalculation);
+  volumeInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+      e.preventDefault();
+      runCalculation();
+    }
   });
-  $("csv").disabled=false;
-}
-function addDrug(){
-  var name=$("i-name").value.trim();
-  var vol=parseFloat($("i-vol").value);
-  var conc=parseFloat($("i-conc").value);
-  var pot=parseFloat($("i-pot").value);
-  var freq=parseInt($("i-freq").value,10);
-  var days=parseInt($("i-days").value,10);
-  if(!name||!(vol>0)||!(conc>0)||!(pot>0)||pot>1){alert("약품명·1회 분량·농도·역가(0<역가≤1)를 올바르게 입력하세요.");return;}
-  var d={name:name,vol:vol,conc:conc,pot:pot,freq:(freq>0?freq:0),days:(days>0?days:0)};
-  drugs.push(d);
-  renderTable();renderResult(d);
-  ["i-name","i-vol","i-conc","i-pot","i-freq","i-days"].forEach(function(id){$(id).value="";});
-  $("i-name").focus();
-}
-function downloadCSV(){
-  var head="약품명,처방 용량(mL),농도(mg/mL),역가,환산계수(g/mL),칭량 질량(g),총 칭량 질량(g),계산 일시";
-  var now=new Date();
-  var ts=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2)+" "+("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
-  var rows=drugs.map(function(d){
-    var r=calc(d);
-    return [d.name,d.vol,d.conc,d.pot,round(r.k,4),round(r.m,2),(r.t!=null?round(r.t,2):""),ts].join(",");
-  });
-  var blob=new Blob(["﻿"+head+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="건조시럽_"+now.getFullYear()+("0"+(now.getMonth()+1)).slice(-2)+("0"+now.getDate()).slice(-2)+".csv";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-}
-$("add").onclick=addDrug;
-$("csv").onclick=downloadCSV;
-renderPresets();renderTable();
+
+  renderProductList("");
+
+  // ---- 자체 검증: tests/calculation-cases-v1.json 정상 사례, 허용오차 1e-6 ----
+  (function selfTest(){
+    var tolerance = 0.000001;
+    var normalCases = [
+      { name:"경보세프포독심 30mL", c:10, p:0.05, v:30, ef:0.2, em:6 },
+      { name:"시클러 24mL", c:25, p:0.0375, v:24, ef:0.666666667, em:16 },
+      { name:"클래리 50mL", c:25, p:0.03547, v:50, ef:0.704820975, em:35.241048774 },
+      { name:"크래리스 20mL", c:50, p:0.06449, v:20, ef:0.775314002, em:15.506280044 },
+      { name:"아지맥스 15mL", c:40, p:0.04779, v:15, ef:0.836995187, em:12.554927809 },
+      { name:"한미플루 60mL", c:6, p:0.0474, v:60, ef:0.126582278, em:7.594936709 }
+    ];
+    normalCases.forEach(function(tc){
+      var r = calculate(tc.c, tc.p, tc.v);
+      if(r.error){
+        console.error("[selfTest FAIL]", tc.name, "unexpected error:", r.error);
+        return;
+      }
+      if(Math.abs(r.factor - tc.ef) > tolerance || Math.abs(r.mass - tc.em) > tolerance){
+        console.error("[selfTest FAIL]", tc.name, r, tc);
+      }
+    });
+
+    var pamoxin = PRODUCTS.filter(function(p){ return p.id === "pamoxin-amoxicillin-25-1"; })[0];
+    var pamoxinResult = calculateProduct(pamoxin, 30);
+    if(pamoxinResult.error || Math.abs(pamoxinResult.factor - 0.775) > tolerance || Math.abs(pamoxinResult.mass - 23.25) > tolerance){
+      console.error("[selfTest FAIL] 파목신 30mL", pamoxinResult);
+    }
+
+    var errorCases = [
+      { name:"처방량 0", c:10, p:0.05, v:0 },
+      { name:"음수 처방량", c:10, p:0.05, v:-1 },
+      { name:"역가 0", c:10, p:0, v:10 },
+      { name:"숫자가 아닌 값", c:10, p:0.05, v:NaN },
+      { name:"역가 100% 초과", c:10, p:1.01, v:10 }
+    ];
+    errorCases.forEach(function(tc){
+      var r = calculate(tc.c, tc.p, tc.v);
+      if(!r.error){
+        console.error("[selfTest FAIL]", tc.name, "expected error, got", r);
+      }
+    });
+  })();
+})();
 </script>
 </body>
 </html>
