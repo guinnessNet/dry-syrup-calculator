@@ -10,6 +10,15 @@
     { "name": "한미플루 60mL", "concentrationMgPerMl": 6, "potencyRatio": 0.0474, "prescribedVolumeMl": 60, "expectedFactorGPerMl": 0.126582278, "expectedWeighingMassG": 7.594936709 },
     { "name": "파목신 30mL", "factorMethod": "direct-preparation-ratio", "powderMassG": 387.5, "finalVolumeMl": 500, "prescribedVolumeMl": 30, "expectedFactorGPerMl": 0.775, "expectedWeighingMassG": 23.25 }
   ],
+  "activeAmountCases": [
+    { "name": "파목신 총 성분량 750mg", "productId": "pamoxin-amoxicillin-25-1", "totalActiveAmountMg": 750, "expectedFinalVolumeMl": 30, "expectedFactorGPerMl": 0.775, "expectedWeighingMassG": 23.25 }
+  ],
+  "activeAmountErrorCases": [
+    { "name": "빈 총 성분량", "totalActiveAmountMg": "", "expectedError": "positive-finite-required" },
+    { "name": "0 총 성분량", "totalActiveAmountMg": 0, "expectedError": "positive-finite-required" },
+    { "name": "음수 총 성분량", "totalActiveAmountMg": -1, "expectedError": "positive-finite-required" },
+    { "name": "문자 총 성분량", "totalActiveAmountMg": "abc", "expectedError": "invalid-number" }
+  ],
   "errorCases": [
     { "name": "처방량 0", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": 0, "expectedError": "positive-finite-required" },
     { "name": "음수 처방량", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": -1, "expectedError": "positive-finite-required" },

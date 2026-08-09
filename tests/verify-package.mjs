@@ -64,7 +64,10 @@ const expectedOfficialItems = new Map([
   ["pamoxin-amoxicillin-25-1", ["197700130", "파목신시럽(아목시실린수화물)"]],
 ]);
 if (data.schemaVersion !== 1) failures.push("schemaVersion은 1이어야 합니다.");
-if (data.dataVersion !== "1.1.0") failures.push("dataVersion은 1.1.0이어야 합니다.");
+if (data.dataVersion !== "1.2.0") failures.push("dataVersion은 1.2.0이어야 합니다.");
+if (data.formula?.activeAmountToVolumeMl !== "totalActiveAmountMg / concentrationMgPerMl") {
+  failures.push("mg→mL 연쇄 산식이 없습니다.");
+}
 if (!/^\d{4}-\d{2}-\d{2}$/.test(data.verifiedAt ?? "")) {
   failures.push("정본 데이터 검증일 형식이 잘못됐습니다.");
 }
@@ -166,6 +169,45 @@ for (const testCase of cases.normalCases ?? []) {
   }
 }
 
+const volumeFromActiveAmount = (totalActiveAmountMg, concentrationMgPerMl) =>
+  totalActiveAmountMg / concentrationMgPerMl;
+for (const testCase of cases.activeAmountCases ?? []) {
+  const product = data.products.find(({ id }) => id === testCase.productId);
+  if (!product) {
+    failures.push(`${testCase.name}: 제품을 찾을 수 없습니다.`);
+    continue;
+  }
+  const volume = volumeFromActiveAmount(
+    testCase.totalActiveAmountMg,
+    product.concentration.mgPerMl,
+  );
+  const factor = factorFromProduct(product);
+  const mass = volume * factor;
+  if (!close(volume, testCase.expectedFinalVolumeMl)) {
+    failures.push(`${testCase.name}: 완전 현탁액 부피가 틀렸습니다.`);
+  }
+  if (!close(factor, testCase.expectedFactorGPerMl)) {
+    failures.push(`${testCase.name}: 환산계수가 틀렸습니다.`);
+  }
+  if (!close(mass, testCase.expectedWeighingMassG)) {
+    failures.push(`${testCase.name}: 칭량 질량이 틀렸습니다.`);
+  }
+}
+
+const validateActiveAmountInput = (rawValue) => {
+  if (rawValue === "") return "positive-finite-required";
+  const value = Number(rawValue);
+  if (!Number.isFinite(value)) return "invalid-number";
+  if (value <= 0) return "positive-finite-required";
+  return null;
+};
+for (const testCase of cases.activeAmountErrorCases ?? []) {
+  const actualError = validateActiveAmountInput(testCase.totalActiveAmountMg);
+  if (actualError !== testCase.expectedError) {
+    failures.push(`${testCase.name}: 예상 오류 ${testCase.expectedError}, 실제 ${actualError}`);
+  }
+}
+
 const validateInputs = ({ concentrationMgPerMl, potencyRatio, prescribedVolumeMl }) => {
   const values = [concentrationMgPerMl, potencyRatio, prescribedVolumeMl].map(Number);
   if (!values.every(Number.isFinite)) return "invalid-number";
@@ -206,4 +248,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("PASS: 11개 제품, 계산 사례, START-HERE fallback이 모두 일치합니다.");
+console.log("PASS: 11개 제품, mL·mg 계산 사례, START-HERE fallback이 모두 일치합니다.");
