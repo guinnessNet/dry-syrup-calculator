@@ -7,7 +7,8 @@
     { "name": "클래리 50mL", "concentrationMgPerMl": 25, "potencyRatio": 0.03547, "prescribedVolumeMl": 50, "expectedFactorGPerMl": 0.704820975, "expectedWeighingMassG": 35.241048774 },
     { "name": "크래리스 20mL", "concentrationMgPerMl": 50, "potencyRatio": 0.06449, "prescribedVolumeMl": 20, "expectedFactorGPerMl": 0.775314002, "expectedWeighingMassG": 15.506280044 },
     { "name": "아지맥스 15mL", "concentrationMgPerMl": 40, "potencyRatio": 0.04779, "prescribedVolumeMl": 15, "expectedFactorGPerMl": 0.836995187, "expectedWeighingMassG": 12.554927809 },
-    { "name": "한미플루 60mL", "concentrationMgPerMl": 6, "potencyRatio": 0.0474, "prescribedVolumeMl": 60, "expectedFactorGPerMl": 0.126582278, "expectedWeighingMassG": 7.594936709 }
+    { "name": "한미플루 60mL", "concentrationMgPerMl": 6, "potencyRatio": 0.0474, "prescribedVolumeMl": 60, "expectedFactorGPerMl": 0.126582278, "expectedWeighingMassG": 7.594936709 },
+    { "name": "파목신 30mL", "factorMethod": "direct-preparation-ratio", "powderMassG": 387.5, "finalVolumeMl": 500, "prescribedVolumeMl": 30, "expectedFactorGPerMl": 0.775, "expectedWeighingMassG": 23.25 }
   ],
   "errorCases": [
     { "name": "처방량 0", "concentrationMgPerMl": 10, "potencyRatio": 0.05, "prescribedVolumeMl": 0, "expectedError": "positive-finite-required" },

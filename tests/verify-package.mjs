@@ -50,13 +50,14 @@ const expectedOfficialItems = new Map([
   ["hanmiflu-6-1", ["201600829", "한미플루현탁용분말6mg/mL(오셀타미비르)"]],
   ["diflucan-350-35", ["200511062", "디푸루칸건조시럽(플루코나졸)"]],
   ["polybutine-4.8-1", ["198000169", "포리부틴드라이시럽(트리메부틴)"]],
+  ["pamoxin-amoxicillin-25-1", ["197700130", "파목신시럽(아목시실린수화물)"]],
 ]);
 if (data.schemaVersion !== 1) failures.push("schemaVersion은 1이어야 합니다.");
 if (data.dataVersion !== "1.0.0") failures.push("dataVersion은 1.0.0이어야 합니다.");
 if (!/^\d{4}-\d{2}-\d{2}$/.test(data.verifiedAt ?? "")) {
   failures.push("정본 데이터 검증일 형식이 잘못됐습니다.");
 }
-if (data.products?.length !== 10) failures.push("기본 품목은 정확히 10개여야 합니다.");
+if (data.products?.length !== 11) failures.push("기본 품목은 정확히 11개여야 합니다.");
 if (new Set((data.products ?? []).map(({ id }) => id)).size !== data.products?.length) {
   failures.push("제품 ID는 서로 달라야 합니다.");
 }
@@ -127,8 +128,14 @@ if ((cases.normalCases?.length ?? 0) < 5) {
 if ((cases.errorCases?.length ?? 0) < 4) {
   failures.push("오류 계산 사례가 4개 미만입니다.");
 }
+const factorFromCase = (testCase) => {
+  if (testCase.factorMethod === "direct-preparation-ratio") {
+    return testCase.powderMassG / testCase.finalVolumeMl;
+  }
+  return testCase.concentrationMgPerMl / (1000 * testCase.potencyRatio);
+};
 for (const testCase of cases.normalCases ?? []) {
-  const factor = testCase.concentrationMgPerMl / (1000 * testCase.potencyRatio);
+  const factor = factorFromCase(testCase);
   const mass = testCase.prescribedVolumeMl * factor;
   if (!close(factor, testCase.expectedFactorGPerMl)) {
     failures.push(`${testCase.name}: 정상 사례 환산계수가 틀렸습니다.`);
@@ -178,4 +185,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("PASS: 10개 제품, 계산 사례, START-HERE fallback이 모두 일치합니다.");
+console.log("PASS: 11개 제품, 계산 사례, START-HERE fallback이 모두 일치합니다.");
