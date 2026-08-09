@@ -39,6 +39,16 @@ const startHere = await readFile(resolve(root, "START-HERE.md"), "utf8");
 const failures = [];
 const tolerance = 1e-6;
 const close = (left, right) => Math.abs(left - right) <= tolerance;
+const factorFromProduct = (product) => {
+  if (product.factorMethod === "direct-preparation-ratio") {
+    const { powderMassG, finalVolumeMl } = product.directPreparationRatio ?? {};
+    if (![powderMassG, finalVolumeMl].every((value) => Number.isFinite(value) && value > 0)) {
+      return Number.NaN;
+    }
+    return powderMassG / finalVolumeMl;
+  }
+  return product.concentration.mgPerMl / (1000 * product.potency.ratio);
+};
 const expectedOfficialItems = new Map([
   ["kyongbo-cefpodoxime-50-5", ["201507366", "경보세프포독심프록세틸건조시럽"]],
   ["ceclor-125-5", ["200400464", "시클러건조시럽125밀리그램/5밀리리터(세파클러수화물)"]],
@@ -53,7 +63,7 @@ const expectedOfficialItems = new Map([
   ["pamoxin-amoxicillin-25-1", ["197700130", "파목신시럽(아목시실린수화물)"]],
 ]);
 if (data.schemaVersion !== 1) failures.push("schemaVersion은 1이어야 합니다.");
-if (data.dataVersion !== "1.0.0") failures.push("dataVersion은 1.0.0이어야 합니다.");
+if (data.dataVersion !== "1.1.0") failures.push("dataVersion은 1.1.0이어야 합니다.");
 if (!/^\d{4}-\d{2}-\d{2}$/.test(data.verifiedAt ?? "")) {
   failures.push("정본 데이터 검증일 형식이 잘못됐습니다.");
 }
@@ -70,7 +80,7 @@ for (const product of data.products ?? []) {
   const { activeG, productG, ratio } = product.potency;
   const calculatedConcentration = amountMg / volumeMl;
   const calculatedRatio = activeG / productG;
-  const calculatedFactor = calculatedConcentration / (1000 * calculatedRatio);
+  const calculatedFactor = factorFromProduct(product);
   const numericValues = [amountMg, volumeMl, mgPerMl, activeG, productG, ratio, product.expectedFactorGPerMl];
 
   if (!numericValues.every((value) => Number.isFinite(value) && value > 0)) {
